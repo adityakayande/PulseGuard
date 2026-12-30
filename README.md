@@ -9,7 +9,7 @@ A Python project for analysing wearable PPG signals alongside ECG and accelerome
 - Estimates heart rate in short windows.
 - Calculates ECG-derived HRV and PPG-derived PRV summaries when enough clean data is available.
 - Assigns each PPG window a transparent, heuristic quality score.
-- Compares PPG heart-rate estimates with the simultaneous ECG reference.
+- Compares PPG heart-rate estimates with ECG R-peak annotations supplied by PPG-DaLiA (when available).
 - Exports CSV/JSON reports and signal plots.
 
 A small Streamlit dashboard is included to inspect recordings and results.
@@ -82,7 +82,7 @@ The images in `examples/demo_output/` are from the synthetic demo, not real part
 ## Notes
 
 - The quality score is a project-level heuristic, not a clinically validated signal-quality index.
-- PPG pulse intervals are reported as PRV; ECG R-R intervals are reported as HRV.
+- PPG pulse intervals are reported as PRV; ECG R-R intervals are reported as HRV. PPG-DaLiA reference R-peak annotations are preferred over re-detecting ECG peaks.
 - The filters are offline, zero-phase filters and are not ready for real-time wearable deployment.
 - PPG-DaLiA contains daily-activity recordings. This project does not perform sleep-stage classification or diagnose sleep disorders.
 

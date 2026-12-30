@@ -55,8 +55,8 @@ def save_report(result: dict[str, object], output_dir: str | Path, plot_seconds:
     t_ecg = np.arange(n_ecg) / recording.fs_ecg
     axes[1].plot(t_ecg, ecg_f[:n_ecg], linewidth=0.8, label="Filtered ECG")
     visible_ecg_peaks = ecg_peaks[ecg_peaks < n_ecg]
-    axes[1].scatter(visible_ecg_peaks / recording.fs_ecg, ecg_f[visible_ecg_peaks], s=14, label="Detected R-peaks")
-    axes[1].set(title="ECG reference beat detection", xlabel="Time (s)", ylabel="Amplitude")
+    axes[1].scatter(visible_ecg_peaks / recording.fs_ecg, ecg_f[visible_ecg_peaks], s=14, label="ECG R-peaks used for reference")
+    axes[1].set(title="ECG reference beats", xlabel="Time (s)", ylabel="Amplitude")
     axes[1].legend(loc="upper right")
     fig.savefig(out / "signal_overview.png", dpi=150)
     plt.close(fig)

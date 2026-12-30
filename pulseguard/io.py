@@ -57,6 +57,12 @@ def load_ppgdalia_subject(source: str | Path | BinaryIO, subject_id: str | None 
                 raise ValueError("ACC channel has fewer than two finite samples.")
             acc[:, column] = np.interp(np.arange(len(acc)), np.flatnonzero(finite), acc[finite, column])
 
+    reference_rpeaks = payload.get("rpeaks")
+    if reference_rpeaks is not None:
+        reference_rpeaks = np.asarray(reference_rpeaks).squeeze()
+        if reference_rpeaks.ndim != 1:
+            raise ValueError("Expected PPG-DaLiA rpeaks to be a one-dimensional array.")
+
     return Recording(
         subject_id=str(label),
         ppg=ppg,
@@ -66,6 +72,7 @@ def load_ppgdalia_subject(source: str | Path | BinaryIO, subject_id: str | None 
         fs_ecg=700.0,
         fs_acc=32.0,
         source="PPG-DaLiA",
+        reference_ecg_rpeaks=reference_rpeaks,
     )
 
 

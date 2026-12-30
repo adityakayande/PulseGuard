@@ -19,6 +19,7 @@ class Recording:
     fs_ecg: float = 700.0
     fs_acc: float = 32.0
     source: str = "unknown"
+    reference_ecg_rpeaks: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         self.ppg = np.asarray(self.ppg, dtype=np.float64).reshape(-1)
@@ -35,6 +36,21 @@ class Recording:
                 raise ValueError(f"{name} signal is too short (need at least 10 samples).")
             if not np.isfinite(value).any():
                 raise ValueError(f"{name} signal contains no finite samples.")
+        if self.reference_ecg_rpeaks is not None:
+            peaks = np.asarray(self.reference_ecg_rpeaks).reshape(-1)
+            if peaks.size == 0:
+                self.reference_ecg_rpeaks = np.array([], dtype=np.int64)
+            else:
+                if not np.isfinite(peaks.astype(float)).all():
+                    raise ValueError("Reference ECG R-peaks must contain finite sample indices.")
+                rounded = np.rint(peaks.astype(float)).astype(np.int64)
+                if not np.array_equal(peaks.astype(float), rounded.astype(float)):
+                    raise ValueError("Reference ECG R-peaks must be integer sample indices.")
+                if np.any(rounded < 0) or np.any(rounded >= self.ecg.size):
+                    raise ValueError("Reference ECG R-peaks must fall within the ECG signal.")
+                if np.any(np.diff(rounded) <= 0):
+                    raise ValueError("Reference ECG R-peaks must be strictly increasing.")
+                self.reference_ecg_rpeaks = rounded
         for name, rate in (("PPG", self.fs_ppg), ("ECG", self.fs_ecg), ("ACC", self.fs_acc)):
             if rate <= 0:
                 raise ValueError(f"{name} sampling rate must be positive.")
@@ -61,6 +77,10 @@ class Recording:
             fs_ecg=self.fs_ecg,
             fs_acc=self.fs_acc,
             source=self.source,
+            reference_ecg_rpeaks=(
+                None if self.reference_ecg_rpeaks is None
+                else self.reference_ecg_rpeaks[self.reference_ecg_rpeaks < ecg_n]
+            ),
         )
 
 

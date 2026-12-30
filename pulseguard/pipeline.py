@@ -33,7 +33,15 @@ def analyze_recording(
     ppg_filtered = preprocess_ppg(recording.ppg, recording.fs_ppg)
     ecg_filtered = preprocess_ecg(recording.ecg, recording.fs_ecg)
     ppg_peaks = detect_ppg_peaks(ppg_filtered, recording.fs_ppg)
-    ecg_peaks = detect_ecg_rpeaks(ecg_filtered, recording.fs_ecg)
+    ecg_detected_peaks = detect_ecg_rpeaks(ecg_filtered, recording.fs_ecg)
+    # Prefer PPG-DaLiA's supplied ECG R-peak annotations for reference evaluation.
+    # For recordings without annotations, fall back to the ECG detector.
+    has_reference_annotations = recording.reference_ecg_rpeaks is not None
+    ecg_peaks = (
+        recording.reference_ecg_rpeaks
+        if has_reference_annotations
+        else ecg_detected_peaks
+    )
 
     duration = recording.duration_s
     rows: list[dict[str, object]] = []
@@ -82,6 +90,11 @@ def analyze_recording(
         "ecg_filtered": ecg_filtered,
         "ppg_peaks": ppg_peaks,
         "ecg_peaks": ecg_peaks,
+        "ecg_detected_peaks": ecg_detected_peaks,
+        "ecg_reference_source": (
+            "PPG-DaLiA supplied R-peak annotations"
+            if has_reference_annotations else "algorithm-detected ECG R-peaks"
+        ),
         "segments": segments,
         "summary": summary,
     }
@@ -123,6 +136,11 @@ def _build_summary(
         "sampling_rates_hz": {"ppg": recording.fs_ppg, "ecg": recording.fs_ecg, "acc": recording.fs_acc if recording.acc is not None else None},
         "n_ppg_peaks": int(ppg_peaks.size),
         "n_ecg_rpeaks": int(ecg_peaks.size),
+        "ecg_reference_source": (
+            "PPG-DaLiA supplied R-peak annotations"
+            if recording.reference_ecg_rpeaks is not None
+            else "algorithm-detected ECG R-peaks (no annotations supplied)"
+        ),
         "n_windows": int(len(segments)),
         "quality_threshold": float(quality_threshold),
         "usable_windows_percent": accepted_fraction,
