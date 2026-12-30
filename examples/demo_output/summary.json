@@ -1,0 +1,51 @@
+{
+  "subject_id": "synthetic_demo",
+  "source": "Synthetic demo (not human data)",
+  "duration_s": 600.0,
+  "sampling_rates_hz": {
+    "ppg": 64.0,
+    "ecg": 700.0,
+    "acc": 32.0
+  },
+  "n_ppg_peaks": 803,
+  "n_ecg_rpeaks": 721,
+  "n_windows": 75,
+  "quality_threshold": 0.7,
+  "usable_windows_percent": 89.33333333333333,
+  "heart_rate_evaluation_all": {
+    "n_windows": 75,
+    "mae_bpm": 10.329990028953514,
+    "rmse_bpm": 26.22271170719798,
+    "bias_bpm": 10.04305925354374,
+    "within_5_bpm_percent": 85.33333333333334
+  },
+  "heart_rate_evaluation_usable_only": {
+    "n_windows": 67,
+    "mae_bpm": 3.313372108417233,
+    "rmse_bpm": 14.067678544893313,
+    "bias_bpm": 2.992180941913757,
+    "within_5_bpm_percent": 95.52238805970148
+  },
+  "ppg_prv_5min_clean_windows": {
+    "status": "ok",
+    "usable_duration_s": 480.21875,
+    "n_intervals": 604,
+    "mean_interval_ms": 795.0641556291391,
+    "sdnn_ms": 118.25905441631834,
+    "rmssd_ms": 50.51616862547837,
+    "pnn50_percent": 5.58659217877095,
+    "mean_rate_bpm": 75.46560812129889
+  },
+  "ecg_hrv_5min_matching_clean_windows": {
+    "status": "ok",
+    "usable_duration_s": 479.28857142857163,
+    "n_intervals": 576,
+    "mean_interval_ms": 832.0982142857147,
+    "sdnn_ms": 32.91954309612329,
+    "rmssd_ms": 1.8751795819005723,
+    "pnn50_percent": 0.0,
+    "mean_rate_bpm": 72.10687268630288
+  },
+  "variability_note": "PPG values are PRV; ECG values are HRV. Both are calculated only within windows accepted by the heuristic quality threshold.",
+  "quality_score_note": "Heuristic engineering score; not clinically validated."
+}
