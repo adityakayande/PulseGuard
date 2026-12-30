@@ -138,9 +138,9 @@ PulseGuard/
 2. Yamane, N., Mishra, V., & Goodwin, M. S. (2024). [HeartView: An Extensible, Open-Source, Web-Based Signal Quality Assessment Pipeline for Ambulatory Cardiovascular Data](https://doi.org/10.1007/978-3-031-59717-6_8). PhysioView is the software continuation of HeartView; see [PhysioView documentation](https://physioview.readthedocs.io/en/latest/).
 3. [SciPy Signal Processing](https://docs.scipy.org/doc/scipy/reference/signal.html).
 
-## Attribution
+## Acknowledgement
 
-PulseGuard is an independent implementation informed by established wearable-signal processing workflows. It does not include copied PhysioView source code. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dataset and tool attribution.
+**Workflow reference:** PhysioView (Yamane et al., 2024) was consulted for established practices in wearable-signal quality assessment and pipeline design; PulseGuard's implementation was developed independently and does not include PhysioView source code. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dataset and dependency notices.
 
 ## Example output (synthetic only)
 

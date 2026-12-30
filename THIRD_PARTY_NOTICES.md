@@ -2,7 +2,7 @@
 
 PulseGuard is an independent educational implementation. It does not copy or redistribute source files from the projects below.
 
-- **PhysioView** — https://github.com/cbslneu/physioview. Its documentation and design demonstrate an established approach to wearable physiological signal processing, quality assessment, and dashboards. PhysioView is distributed under GPL-3.0; this project uses it as a conceptual/reference resource and does not incorporate its source code.
+- **Workflow reference — PhysioView** (https://github.com/cbslneu/physioview; Yamane et al., 2024). Consulted for general practices in wearable physiological signal-quality assessment and pipeline design. No PhysioView source code is included in PulseGuard.
 - **PPG-DaLiA** — Reiss, A., Indlekofer, I., & Schmidt, P. (2019). UCI Machine Learning Repository. https://doi.org/10.24432/C53890. Dataset licence: CC BY 4.0. Cite the dataset creators and source when using its data.
 - **SciPy** — https://scipy.org/; used for digital filtering and peak finding.
 - **NumPy** — https://numpy.org/; numerical computing.
