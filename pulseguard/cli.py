@@ -18,20 +18,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output", type=Path, default=Path("results/latest"), help="Output directory (default: results/latest)")
     parser.add_argument("--max-duration", type=float, default=600.0, help="Maximum seconds to analyse; use 0 for full recording (default: 600)")
     parser.add_argument("--window-seconds", type=float, default=8.0, help="Window duration for HR/SQI (default: 8 seconds)")
+    parser.add_argument("--step-seconds", type=float, default=2.0, help="Step between analysis windows (default: 2 seconds)")
     parser.add_argument("--quality-threshold", type=float, default=0.70, help="Heuristic score threshold for usable segments (default: 0.70)")
     return parser
 
 
 def main() -> None:
     args = build_parser().parse_args()
-    if args.demo:
-        recording = make_demo_recording(duration_s=max(360.0, args.max_duration if args.max_duration > 0 else 360.0))
-    else:
-        recording = load_ppgdalia_subject(args.subject)
+    recording = make_demo_recording(duration_s=max(360.0, args.max_duration if args.max_duration > 0 else 360.0)) if args.demo else load_ppgdalia_subject(args.subject)
     if args.max_duration > 0:
         recording = recording.truncate(args.max_duration)
-
-    result = analyze_recording(recording, window_seconds=args.window_seconds, quality_threshold=args.quality_threshold)
+    result = analyze_recording(recording, window_seconds=args.window_seconds, step_seconds=args.step_seconds, quality_threshold=args.quality_threshold)
     out = save_report(result, args.output)
     print(json.dumps(result["summary"], indent=2, default=str))
     print(f"\nReports written to: {out.resolve()}")
