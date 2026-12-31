@@ -67,3 +67,46 @@ def time_domain_from_accepted_windows(peaks: np.ndarray, fs: float, accepted_win
         "pnn50_percent": float(np.mean(np.abs(diffs) > 0.050) * 100) if diffs.size else float("nan"),
         "mean_rate_bpm": float(60 / np.mean(values)),
     }
+
+def time_domain_from_interval_groups(interval_groups: list[np.ndarray], *, minimum_duration_s: float = 300.0) -> dict[str, float | int | str]:
+    """Compute variability from pre-filtered interval groups.
+
+    Retained for compatibility with older callers. For overlapping analysis
+    windows, prefer time_domain_from_accepted_windows to avoid duplicate beats.
+    """
+    groups = [
+        np.asarray(group, dtype=float)[
+            (np.asarray(group, dtype=float) >= 0.30)
+            & (np.asarray(group, dtype=float) <= 2.0)
+        ]
+        for group in interval_groups
+    ]
+    groups = [group for group in groups if group.size > 0]
+    if not groups:
+        return {"status": "insufficient_clean_intervals", "n_intervals": 0}
+
+    coverage = float(sum(np.sum(group) for group in groups))
+    all_intervals = np.concatenate(groups)
+    if coverage < minimum_duration_s:
+        return {
+            "status": "insufficient_usable_duration",
+            "usable_duration_s": coverage,
+            "n_intervals": int(all_intervals.size),
+            "minimum_duration_s": float(minimum_duration_s),
+        }
+
+    differences = [
+        np.diff(group) for group in groups if group.size >= 2
+    ]
+    diffs = np.concatenate(differences) if differences else np.array([], dtype=float)
+    return {
+        "status": "ok",
+        "usable_duration_s": coverage,
+        "n_intervals": int(all_intervals.size),
+        "mean_interval_ms": float(np.mean(all_intervals) * 1000.0),
+        "sdnn_ms": float(np.std(all_intervals, ddof=1) * 1000.0) if all_intervals.size > 1 else float("nan"),
+        "rmssd_ms": float(np.sqrt(np.mean(diffs**2)) * 1000.0) if diffs.size else float("nan"),
+        "pnn50_percent": float(np.mean(np.abs(diffs) > 0.050) * 100.0) if diffs.size else float("nan"),
+        "mean_rate_bpm": float(60.0 / np.mean(all_intervals)),
+    }
+
