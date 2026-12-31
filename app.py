@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-
-from pathlib import Path
 
 from pulseguard.demo import make_demo_recording
 from pulseguard.io import load_ppgdalia_subject
@@ -21,7 +21,8 @@ st.warning(
 
 with st.sidebar:
     st.header("Analysis settings")
-    window_seconds = st.selectbox("Analysis window", [8, 10, 15, 30], index=0)
+    window_seconds = st.selectbox("Analysis window (seconds)", [8, 10, 15, 30], index=0)
+    step_seconds = st.selectbox("Window step (seconds)", [1, 2, 4, 8], index=1)
     threshold = st.slider("Heuristic quality threshold", 0.0, 1.0, 0.70, 0.05)
     mode = st.radio("Input", ["Synthetic demo", "PPG-DaLiA subject file (local path)"])
     subject_path = "data/raw/PPG-DaLiA/S1/S1.pkl"
@@ -45,7 +46,12 @@ if recording is None:
     st.stop()
 
 with st.spinner("Processing signals…"):
-    result = analyze_recording(recording, window_seconds=float(window_seconds), quality_threshold=threshold)
+    result = analyze_recording(
+        recording,
+        window_seconds=float(window_seconds),
+        step_seconds=float(step_seconds),
+        quality_threshold=threshold,
+    )
 segments: pd.DataFrame = result["segments"]
 summary = result["summary"]
 
@@ -63,20 +69,33 @@ chart_data = segments.melt(
     value_name="heart_rate_bpm",
 )
 chart_data["time_min"] = chart_data["start_s"] / 60.0
-fig = px.line(chart_data, x="time_min", y="heart_rate_bpm", color="signal", labels={"time_min": "Time (minutes)", "heart_rate_bpm": "Heart rate (bpm)"})
+fig = px.line(chart_data, x="time_min", y="heart_rate_bpm", color="signal",
+              labels={"time_min": "Time (minutes)", "heart_rate_bpm": "Heart rate (bpm)"})
 st.plotly_chart(fig, use_container_width=True)
 
 st.subheader("Segment quality")
 quality_fig = px.scatter(
-    segments,
-    x="start_s",
-    y="quality_score",
-    color="quality_label",
+    segments, x="start_s", y="quality_score", color="quality_label",
     hover_data=["motion_rms", "interval_plausibility", "morphology_consistency"],
     labels={"start_s": "Time (s)", "quality_score": "Heuristic quality score"},
 )
 quality_fig.add_hline(y=threshold, line_dash="dash")
 st.plotly_chart(quality_fig, use_container_width=True)
+
+st.subheader("PRV and HRV (exploratory)")
+prv = summary["ppg_prv_5min_clean_windows"]
+hrv = summary["ecg_hrv_5min_matching_clean_windows"]
+left, right = st.columns(2)
+with left:
+    st.markdown("**PPG-derived PRV**")
+    st.json(prv)
+with right:
+    st.markdown("**ECG-derived HRV**")
+    st.json(hrv)
+st.caption(
+    "These are exploratory aggregates across accepted windows, not continuous conventional five-minute "
+    "measurements. PRV and HRV are not interchangeable; PPG pulse detection can add variability."
+)
 
 st.subheader("Signal preview")
 preview_seconds = st.slider("Preview duration (seconds)", 5, 30, 15)
@@ -88,11 +107,15 @@ preview = pd.DataFrame({
 })
 st.line_chart(preview.set_index("time_s"))
 
-st.subheader("Evaluation summary")
+st.subheader("Heart-rate evaluation")
 left, right = st.columns(2)
+left.markdown("**All evaluated windows**")
 left.json(summary["heart_rate_evaluation_all"])
+right.markdown("**Quality-accepted windows**")
 right.json(summary["heart_rate_evaluation_usable_only"])
 with st.expander("Show segment metrics"):
     st.dataframe(segments, use_container_width=True)
-st.download_button("Download segment metrics CSV", data=segments.to_csv(index=False), file_name="pulseguard_segment_metrics.csv", mime="text/csv")
-st.download_button("Download summary JSON", data=json.dumps(summary, indent=2), file_name="pulseguard_summary.json", mime="application/json")
+st.download_button("Download segment metrics CSV", data=segments.to_csv(index=False),
+                   file_name="pulseguard_segment_metrics.csv", mime="text/csv")
+st.download_button("Download summary JSON", data=json.dumps(summary, indent=2),
+                   file_name="pulseguard_summary.json", mime="application/json")
